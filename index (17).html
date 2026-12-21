@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아이디어융합전 채점</title>
+<meta name="description" content="아이디어융합전 심사위원용 실시간 공유 채점 웹앱">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--line:light-dark(#e4e4e4,#2a2a2a);--soft:light-dark(#f5f5f5,#1a1a1a);--mint:#b8f5d0;--mink:light-dark(#0f5132,#b8f5d0);--red:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--mink);outline-offset:2px}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--mint);color:#0b0b0b;padding:16px 16px 0}
+header .in{max-width:900px;margin:auto}
+h1{margin:0;font-size:22px;line-height:1.2}
+#status{font-size:13px;color:#2b4a3a;margin:2px 0 12px;min-height:20px}
+nav{display:flex;gap:4px}
+nav button{flex:1;border:0;background:transparent;padding:12px 8px;font-weight:700;border-radius:10px 10px 0 0;min-height:44px;color:#0b0b0b}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:900px;margin:auto;padding:16px}
+section[hidden]{display:none}
+.label{font-size:13px;color:var(--mute);margin:0 0 6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 6px;min-height:44px;font-weight:500;overflow-wrap:anywhere}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.teams{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px}
+.teams button{flex:none;border:1.5px solid var(--line);background:var(--soft);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teams button.done{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+.teams button[aria-current=true]{border-color:var(--ink);outline:2px solid var(--ink)}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.head h2{margin:0;font-size:22px;line-height:1.25}
+.head p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.total{text-align:right;flex:none}
+.total .num{font-size:44px;line-height:1}
+.total small{display:block;font-size:12px;color:var(--mute)}
+.crit{padding:14px 0;border-top:1px solid var(--line)}
+.crit h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.crit h3 span{color:var(--mute);font-weight:500;font-size:14px}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lv button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;min-height:52px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lv button b{font-family:"Space Grotesk",sans-serif;font-size:18px;line-height:1.1}
+.lv button i{font-style:normal;font-size:11px;color:var(--mute)}
+.lv button[aria-pressed=true]{background:var(--mint);border-color:#0f5132;color:#0b0b0b}
+.lv button[aria-pressed=true] i{color:#1d4430}
+.pen{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pen button[aria-pressed=true]{background:light-dark(#fde2df,#4a1a16);border-color:var(--red);color:var(--ink)}
+textarea{width:100%;min-height:88px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;resize:vertical}
+.nav2{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg);font-weight:700;padding:0 16px}
+.pri{background:var(--ink);color:var(--bg)}
+.msg{font-size:13px;color:var(--mute);margin-top:8px;min-height:20px}
+.send{margin-top:16px;padding:16px;border-radius:16px;background:var(--soft)}
+.send p{margin:0 0 10px;font-size:14px}
+</style>
+<header><div class="in">
+  <h1>아이디어융합전 채점</h1>
+  <p id="status"></p>
+  <nav role="tablist">
+    <button role="tab" id="t-score" aria-selected="true">채점</button>
+    <button role="tab" id="t-sum" aria-selected="false">종합</button>
+    <button role="tab" id="t-set" aria-selected="false">팀 이름</button>
+  </nav>
+</div></header>
+
+<main>
+<section id="v-score">
+  <p class="label">나는 몇 번 심사위원인가요?</p>
+  <div class="seg" id="judges"></div>
+  <div class="teams" id="teams" aria-label="팀 목록"></div>
+  <div id="sheet"></div>
+  <div class="send">
+    <p>점수는 누를 때마다 서버에 저장되어 다른 심사위원과 함께 보입니다. 혹시 모를 상황에 대비해 <b>결과 복사</b>로 백업을 보내 둘 수도 있어요.</p>
+    <div class="nav2" style="margin:0"><button class="btn pri" id="copy">결과 복사</button></div>
+    <p class="msg" id="copymsg"></p>
+    <textarea id="copybox" readonly hidden aria-label="복사할 결과"></textarea>
+  </div>
+</section>
+
+<style>
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.podium div{border-radius:14px;padding:12px;background:var(--soft)}
+.podium div:first-child{background:var(--mint);color:#0b0b0b}
+.podium em{font-style:normal;font-size:13px;font-weight:700}
+.podium strong{display:block;font-size:17px;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}
+.podium .num{font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mute);font-weight:500}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tr.win td{background:light-dark(#ecfdf3,#10271b)}
+.award{font-weight:700;color:var(--mink)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+h2.s{font-size:18px;margin:4px 0 8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.podium strong{font-size:14px}}
+</style>
+<section id="v-sum" hidden>
+  <h2 class="s">실시간 종합</h2>
+  <p class="note" style="margin-top:0">세 심사위원이 입력한 점수가 자동으로 모입니다. 10초마다 새로 고칩니다.</p>
+  <div class="podium" id="podium"></div>
+  <table class="stack" id="sumt">
+    <thead><tr><th>순위</th><th>팀</th><th>위원1</th><th>위원2</th><th>위원3</th><th>평균</th><th>수상</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">평균은 채점을 마친 심사위원 점수만으로 냅니다. 동점이면 '탐구 과정' → '결과의 신뢰성' 평균이 높은 팀이 앞섭니다.</p>
+</section>
+
+<style>
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1.4fr);gap:6px;align-items:center;margin-bottom:6px}
+.row input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;min-height:44px}
+@media(max-width:600px){.row{grid-template-columns:2em minmax(0,1fr)}.row input:last-child{grid-column:2}}
+</style>
+<section id="v-set" hidden>
+  <h2 class="s">참가팀 이름</h2>
+  <p class="note" style="margin-top:0">저장하면 모든 심사위원 화면에 함께 바뀝니다. 비워 두면 '1팀', '2팀'처럼 번호로 표시됩니다.</p>
+  <div id="teamform"></div>
+  <div class="nav2"><button class="btn pri" id="saveset">저장</button></div>
+  <p class="msg" id="setmsg"></p>
+</section>
+</main>
+
+<script>
+{
+const C=[["c1","창의·융합성",20],["c2","탐구 과정",25],["c3","결과의 신뢰성",20],["c4","보고서·발표자료",15],["c5","발표·질의응답",20]];
+const LV=[[1,"매우 우수"],[.8,"우수"],[.6,"보통"],[.4,"미흡"],[.2,"매우 미흡"]];
+const N=11,J=3,KEY="idea-fusion-shared-v1",$=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* local: 이 기기에서 입력한 내 점수(백업). server: 모두의 최신 점수 */
+let local={judge:0,mine:{}},server={config:null,judges:[null,null,null]},team=0,view="score",lastSync=null,netErr=false;
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)local={...local,...s}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(local))}catch(e){}};
+const teams=()=>server.config?.teams||[];
+const tname=i=>teams()[i]?.name||`${i+1}팀`;
+const mineDoc=j=>local.mine[j]||(local.mine[j]={at:null,scores:{}});
+const docOf=(j,t)=>(j===local.judge?mineDoc(j).scores:server.judges[j]?.scores||{})[t+1];
+const cur=()=>mineDoc(local.judge).scores[team+1]||{s:{},pen:0,note:""};
+const complete=d=>d&&C.every(([k])=>typeof d.s?.[k]==="number");
+const total=d=>d&&Object.keys(d.s||{}).length?C.reduce((a,[k])=>a+(d.s[k]||0),0)-(d.pen||0):null;
+const hm=d=>d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const myCount=()=>Array.from({length:N},(_,i)=>docOf(local.judge,i)).filter(complete).length;
+function showStatus(){
+  const net=netErr?"서버 연결 끊김 · 점수는 이 휴대폰에 보관 중":lastSync?`실시간 공유 중 · ${hm(lastSync)}`:"서버 연결 중…";
+  $("status").textContent=view==="sum"?`모은 채점 ${countAll()} / ${N*J}건 · ${net}`:`심사위원${local.judge+1} · 완료 ${myCount()} / ${N}팀 · ${net}`;
+}
+const countAll=()=>{let n=0;for(let j=0;j<J;j++)for(let i=0;i<N;i++)if(complete(docOf(j,i)))n++;return n};
+
+for(const v of["score","sum","set"])$("t-"+v).onclick=()=>{view=v;for(const w of["score","sum","set"]){$("t-"+w).setAttribute("aria-selected",w===v);$("v-"+w).hidden=w!==v}render()};
+
+/* 서버 저장: 심사위원 한 명의 점수 전체를 한 번에. 0.6초 모아서, 한 번에 하나씩 */
+let saveTimer=null,saving=false,again=false;
+function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(pushMine,600)}
+async function pushMine(){
+  if(saving){again=true;return}
+  saving=true;again=false;
+  const j=local.judge,doc=mineDoc(j);
+  try{
+    const r=await fetch("/api/data",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"judge",judge:j+1,scores:doc.scores})});
+    if(!r.ok)throw new Error(r.status);
+    const {at}=await r.json();doc.at=at;doc.dirty=false;persist();netErr=false;lastSync=new Date();
+    if($("saved"))$("saved").textContent="서버에 저장됨 · "+hm(new Date());
+  }catch(e){netErr=true;if($("saved"))$("saved").textContent="서버 저장 실패 · 이 휴대폰에는 보관됨 (연결되면 다시 보냅니다)"}
+  saving=false;showStatus();
+  if(again||mineDoc(j).dirty&&!netErr)queueSave();
+}
+function patch(fn){
+  const doc=mineDoc(local.judge),d=structuredClone(cur());d.s={...d.s};fn(d);
+  doc.scores[team+1]=d;doc.dirty=true;doc.edited=new Date().toISOString();persist();
+  renderSheet(false);renderTeams();showStatus();
+  if($("saved"))$("saved").textContent="저장 중…";
+  queueSave();
+}
+
+/* 서버에서 불러오기: 10초마다, 화면을 보고 있을 때만 */
+async function pull(){
+  try{
+    const r=await fetch("/api/data?t="+Math.floor(Date.now()/5000),{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    server={config:d.config,judges:d.judges||[null,null,null]};
+    for(let j=0;j<J;j++){
+      const s=server.judges[j],m=local.mine[j];
+      if(!s)continue;
+      /* 이 기기에 아직 안 보낸 수정이 없으면 서버 값을 따름 */
+      if(!m||(!m.dirty&&(!m.at||s.at>=m.at)))local.mine[j]={at:s.at,scores:s.scores||{}};
+    }
+    persist();netErr=false;lastSync=new Date();
+    if(mineDoc(local.judge).dirty)queueSave();
+  }catch(e){netErr=true}
+  refresh();
+}
+function refresh(){
+  renderJudges();renderTeams();
+  if(view==="score"){
+    const h=document.querySelector(".head h2");
+    if(!h)renderSheet();
+    else{h.textContent=`${team+1}. ${tname(team)}`;h.nextElementSibling.textContent=teams()[team]?.topic||"";renderSheet(false);
+      const n=$("note");if(n&&document.activeElement!==n)n.value=cur().note||""}
+  }
+  if(view==="sum")renderSum();
+  if(view==="set"&&!document.querySelector("#v-set [data-dirty]"))renderSet();
+  showStatus();
+}
+setInterval(()=>{if(!document.hidden)pull()},10000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+
+function renderJudges(){$("judges").innerHTML=Array.from({length:J},(_,j)=>`<button data-j="${j}" aria-pressed="${j===local.judge}">심사위원${j+1}</button>`).join("")}
+function renderTeams(){$("teams").innerHTML=Array.from({length:N},(_,i)=>{const d=docOf(local.judge,i);return`<button data-t="${i}" class="${complete(d)?"done":""}" aria-current="${i===team}">${i+1}. ${esc(tname(i))}${complete(d)?" · "+total(d):""}</button>`}).join("")}
+function renderSheet(full=true){
+  const d=cur(),t=total(d);
+  if(!full&&$("tot")){
+    $("tot").textContent=t??"–";
+    document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",d.s[b.dataset.k]===+b.dataset.v));
+    document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",(d.pen||0)===+b.dataset.p));
+    return;
+  }
+  const doc=mineDoc(local.judge);
+  $("sheet").innerHTML=`<div class="card">
+    <div class="head"><div><h2>${team+1}. ${esc(tname(team))}</h2><p>${esc(teams()[team]?.topic||"")}</p></div>
+    <div class="total"><span class="num" id="tot">${t??"–"}</span><small>/ 100점</small></div></div>
+    ${C.map(([k,n,m])=>`<div class="crit"><h3>${n}<span>${m}점</span></h3><div class="lv">${LV.map(([p,l])=>{const v=Math.round(m*p);return`<button data-k="${k}" data-v="${v}" aria-pressed="${d.s[k]===v}"><b>${v}</b><i>${l}</i></button>`}).join("")}</div></div>`).join("")}
+    <div class="crit"><h3>시간 초과 감점<span>5분 초과 시 30초마다 1점</span></h3><div class="lv pen">${[0,1,2,3,4,5].map(p=>`<button data-p="${p}" aria-pressed="${(d.pen||0)===p}"><b>${p?"−"+p:"0"}</b></button>`).join("")}</div></div>
+    <div class="crit"><h3>심사 의견</h3><textarea id="note" placeholder="잘한 점, 보완할 점">${esc(d.note||"")}</textarea></div>
+    <p class="msg" id="saved">${doc.dirty?"저장 대기 중…":doc.at?"서버에 저장됨":"버튼을 누르면 바로 저장되어 함께 공유됩니다."}</p>
+    <div class="nav2"><button class="btn" id="prev" ${team===0?"disabled":""}>이전 팀</button><button class="btn pri" id="next" ${team===N-1?"disabled":""}>다음 팀</button></div>
+  </div>`;
+  let tm;$("note").oninput=e=>{const v=e.target.value;clearTimeout(tm);tm=setTimeout(()=>patch(d=>d.note=v),500)};
+}
+$("judges").onclick=e=>{const b=e.target.closest("[data-j]");if(!b)return;local.judge=+b.dataset.j;persist();renderJudges();renderTeams();renderSheet();showStatus()};
+$("teams").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;team=+b.dataset.t;renderTeams();renderSheet();b.scrollIntoView({inline:"center",block:"nearest"})};
+$("sheet").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k){const k=b.dataset.k,v=+b.dataset.v;patch(d=>{d.s[k]===v?delete d.s[k]:d.s[k]=v})}
+  else if(b.dataset.p)patch(d=>d.pen=+b.dataset.p);
+  else if(b.id==="prev"||b.id==="next"){team+=b.id==="next"?1:-1;renderTeams();renderSheet();scrollTo({top:0,behavior:"smooth"})}
+};
+
+/* 결과 복사(백업): 탭으로 구분, 스프레드시트에 바로 붙여넣기 가능 */
+function exportText(j){
+  const head=["심사위원","번호","팀명",...C.map(c=>c[1]),"감점","합계","의견"].join("\t");
+  const rows=Array.from({length:N},(_,i)=>{const d=docOf(j,i);if(!d||!Object.keys(d.s||{}).length)return null;
+    return[`심사위원${j+1}`,i+1,tname(i),...C.map(([k])=>d.s[k]??""),d.pen||0,total(d),(d.note||"").replace(/\s+/g," ")].join("\t")}).filter(Boolean);
+  return rows.length?[head,...rows].join("\n"):"";
+}
+$("copy").onclick=async()=>{
+  const t=exportText(local.judge),box=$("copybox");
+  if(!t){$("copymsg").textContent="아직 채점한 팀이 없습니다.";return}
+  try{await navigator.clipboard.writeText(t);$("copymsg").textContent="복사했습니다.";box.hidden=true}
+  catch(e){box.hidden=false;box.value=t;box.focus();box.select();$("copymsg").textContent="자동 복사가 안 됩니다. 아래 칸을 길게 눌러 전체 선택 후 복사해 주세요."}
+};
+
+/* 종합 */
+function renderSum(){
+  const rows=Array.from({length:N},(_,i)=>{
+    const ds=Array.from({length:J},(_,j)=>docOf(j,i));
+    const js=ds.map(d=>complete(d)?total(d):null),got=js.filter(x=>x!=null);
+    const avg=got.length?got.reduce((a,b)=>a+b,0)/got.length:null;
+    const sub=k=>{const v=ds.filter(complete).map(d=>d.s[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+    return{i,js,avg,t2:sub("c2"),t3:sub("c3")};
+  });
+  const ranked=rows.filter(r=>r.avg!=null).sort((a,b)=>b.avg-a.avg||b.t2-a.t2||b.t3-a.t3);
+  ranked.forEach((r,k)=>r.rank=k+1);
+  const aw=["최우수상","우수상","장려상"],list=[...ranked,...rows.filter(r=>r.avg==null)];
+  $("podium").innerHTML=aw.map((a,k)=>{const r=ranked[k];return`<div><em>${a}</em><strong>${r?esc(tname(r.i)):"—"}</strong><span class="num">${r?r.avg.toFixed(1):""}</span></div>`}).join("");
+  $("sumt").tBodies[0].innerHTML=list.map(r=>`<tr class="${r.rank<=3?"win":""}"><td class="num">${r.rank||""}</td><td>${r.i+1}. ${esc(tname(r.i))}</td>${r.js.map(x=>`<td class="num">${x??""}</td>`).join("")}<td class="num">${r.avg!=null?r.avg.toFixed(2):""}</td><td class="award">${r.rank<=3?aw[r.rank-1]:""}</td></tr>`).join("");
+}
+
+/* 팀 이름(모두에게 공유) */
+function renderSet(){
+  if(!$("tn0"))$("teamform").innerHTML=Array.from({length:N},(_,i)=>`<div class="row"><span class="num">${i+1}</span><input id="tn${i}" placeholder="팀명"><input id="tp${i}" placeholder="연구 주제"></div>`).join("");
+  for(let i=0;i<N;i++){$("tn"+i).value=teams()[i]?.name||"";$("tp"+i).value=teams()[i]?.topic||""}
+}
+$("v-set").addEventListener("input",e=>{if(e.target.id)e.target.dataset.dirty=1});
+$("saveset").onclick=async()=>{
+  const t=Array.from({length:N},(_,i)=>({name:$("tn"+i).value.trim(),topic:$("tp"+i).value.trim()}));
+  $("setmsg").textContent="저장 중…";
+  try{
+    const r=await fetch("/api/data",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"config",teams:t})});
+    if(!r.ok)throw new Error(r.status);
+    server.config={teams:t};document.querySelectorAll("#v-set [data-dirty]").forEach(e=>delete e.dataset.dirty);
+    $("setmsg").textContent="저장했습니다. 다른 화면에는 10초 안에 반영됩니다.";
+  }catch(e){$("setmsg").textContent="저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요."}
+};
+
+function render(){
+  renderJudges();renderTeams();
+  if(view==="score")renderSheet();
+  if(view==="sum")renderSum();
+  if(view==="set")renderSet();
+  showStatus();
+}
+render();pull();
+}
+</script>
+</body>
+</html>
